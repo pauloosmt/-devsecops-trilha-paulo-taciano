@@ -7,7 +7,12 @@ const UPLOADS_DIR = path.join(__dirname, "..", "..", "uploads");
 
 // GET /api/files/:filename - lê e devolve o conteúdo de um arquivo da pasta uploads/
 router.get("/:filename", (req, res) => {
-  const filePath = path.join(UPLOADS_DIR, req.params.filename);
+  const filePath = path.resolve(UPLOADS_DIR, req.params.filename);
+
+  // impede path traversal: o caminho final precisa continuar dentro de uploads/
+  if (!filePath.startsWith(UPLOADS_DIR + path.sep)) {
+    return res.status(400).json({ error: "Nome de arquivo inválido" });
+  }
 
   fs.readFile(filePath, "utf8", (err, data) => {
     if (err) return res.status(404).json({ error: "Arquivo não encontrado" });

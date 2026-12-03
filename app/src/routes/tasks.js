@@ -37,6 +37,13 @@ router.post("/", (req, res) => {
 
 // PATCH /api/tasks/:id - atualiza uma tarefa (ex: marcar como concluída)
 router.patch("/:id", (req, res) => {
+  // impede mass assignment: só estes campos podem ser alterados, com o tipo esperado
+  const allowed = { title: "string", done: "boolean", owner: "string" };
+  const invalid = Object.entries(req.body).some(
+    ([key, value]) => !Object.hasOwn(allowed, key) || typeof value !== allowed[key]
+  );
+  if (invalid) return res.status(400).json({ error: "Apenas 'title', 'done' e 'owner' podem ser alterados" });
+
   const task = db.updateTask(req.params.id, req.body);
   if (!task) return res.status(404).json({ error: "Tarefa não encontrada" });
   res.json(task);
